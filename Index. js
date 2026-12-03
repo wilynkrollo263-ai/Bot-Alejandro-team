@@ -1,0 +1,21 @@
+const { Client, LocalAuth } = require('whatsapp-web.js');
+const qrcode = require('qrcode-terminal');
+
+const client = new Client({ 
+  authStrategy: new LocalAuth(),
+  puppeteer: { args: ['--no-sandbox', '--disable-setuid-sandbox'] } 
+});
+
+client.on('qr', qr => {
+  console.log('Escanea este QR:');
+  qrcode.generate(qr, {small: true});
+});
+
+client.on('ready', () => console.log('Bot de Alejandro Team listo! 🔥'));
+
+client.on('message', msg => {
+  if(msg.body === '!hola') msg.reply('Que onda, soy el bot de Alejandro Team 🔥');
+  if(msg.body === '!team') msg.reply('Aguante Alejandro Team!');
+});
+
+client.initialize();
