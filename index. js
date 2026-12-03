@@ -2,12 +2,25 @@ const express = require('express');
 const app = express();
 app.get('/', (req, res) => res.send('Bot ON'));
 app.listen(process.env.PORT || 3000);
+
 const { Client, LocalAuth } = require('whatsapp-web.js');
 const qrcode = require('qrcode-terminal');
 
-const client = new Client({ 
+const client = new Client({
   authStrategy: new LocalAuth(),
-  puppeteer: { args: ['--no-sandbox', '--disable-setuid-sandbox'] } 
+  puppeteer: {
+    headless: true,
+    args: [
+      '--no-sandbox',
+      '--disable-setuid-sandbox',
+      '--disable-dev-shm-usage',
+      '--disable-accelerated-2d-canvas',
+      '--no-first-run',
+      '--no-zygote',
+      '--single-process',
+      '--disable-gpu'
+    ]
+  }
 });
 
 client.on('qr', qr => {
@@ -15,11 +28,14 @@ client.on('qr', qr => {
   qrcode.generate(qr, {small: true});
 });
 
-client.on('ready', () => console.log('Bot de Alejandro Team listo! 🔥'));
-
-client.on('message', msg => {
-  if(msg.body === '!hola') msg.reply('Que onda, soy el bot de Alejandro Team 🔥');
-  if(msg.body === '!team') msg.reply('Aguante Alejandro Team!');
+client.on('ready', () => {
+  console.log('Bot de Alejandro Team listo! 🔥');
 });
 
-client.initialize();
+client.on('message', msg => {
+  if (msg.body === '!ping') {
+    msg.reply('pong');
+  }
+});
+
+client.initialize(); 
